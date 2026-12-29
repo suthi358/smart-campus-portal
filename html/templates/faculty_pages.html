@@ -1,0 +1,878 @@
+{% macro clean_sub(val) -%}
+  {%- if val -%}
+    {{ val.split('(')[0].strip() }}
+  {%- else -%}
+    -
+  {%- endif -%}
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Pages - Smart Campus</title>
+  <style>
+    :root {
+      --cream: #FDFBD4;
+      --cream-soft: #F7F3B8;
+      --ink: #050505;
+      --orange: #FF4D00;
+      --orange-dark: #D93F00;
+      --border: 2px solid #050505;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-right: var(--border);
+    }
+    .brand {
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid rgba(253, 251, 212, 0.25);
+      margin-bottom: 6px;
+    }
+    .brand strong { display: block; font-size: 16px; }
+    .brand small { color: var(--orange); font-weight: 600; }
+    .nav-link {
+      display: block;
+      text-decoration: none;
+      color: var(--cream);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-link:hover { background: rgba(253, 251, 212, 0.12); }
+    .nav-link.active { background: var(--orange); color: var(--ink); }
+    .logout {
+      margin-top: auto;
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      text-align: center;
+    }
+    .logout:hover { background: var(--orange); color: var(--ink); }
+    .main-wrap { padding: 18px 22px 32px; }
+    .sc-topbar {
+      background: var(--cream-soft);
+      border: var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+    .sc-top-main, .sc-user-strip, .sc-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sc-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .sc-sub { margin: 2px 0 0; font-size: 12px; font-weight: 600; opacity: 0.8; }
+    .sc-user-strip { justify-content: flex-end; gap: 10px; }
+    .sc-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--cream);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .sc-meta { display: flex; flex-direction: column; text-align: right; font-size: 12px; line-height: 1.2; }
+    .sc-dept {
+      background: var(--orange);
+      color: var(--ink);
+      border: var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sc-greeting {
+      justify-content: flex-start;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(5, 5, 5, 0.2);
+    }
+    .sc-greeting h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .sc-greeting span { font-size: 12px; font-weight: 600; }
+    .flash {
+      background: var(--ink);
+      color: var(--cream);
+      border-left: 6px solid var(--orange);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .panel {
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pill {
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .compact-tt th, .compact-tt td {
+      padding: 6px 7px;
+      font-size: 12px;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .item-card {
+      background: var(--cream-soft);
+      border: 1.5px solid var(--ink);
+      border-left: 5px solid var(--orange);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .item-card strong { display: block; margin-bottom: 3px; }
+    .item-card small { opacity: 0.78; font-weight: 600; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; }
+    .field input, .field select, .field textarea {
+      background: var(--cream-soft);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .btn {
+      background: var(--orange);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { background: var(--orange-dark); color: var(--cream); }
+    .btn-dark { background: var(--ink); color: var(--cream); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      border: 1.5px solid var(--ink);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--ink); color: var(--cream); font-weight: 700; }
+    tr:nth-child(even) td { background: var(--cream-soft); }
+    .profile-stack { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .profile-line {
+      background: var(--cream-soft);
+      border: 1.5px solid var(--ink);
+      border-left: 6px solid var(--orange);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .profile-line small { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.78; }
+    .profile-line strong { font-size: 14px; }
+    .roles-box {
+      background: var(--cream-soft);
+      border: 1.5px solid var(--ink);
+      border-left: 6px solid var(--ink);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .roles-box h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+    .roles-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .query-card {
+      border: 1.5px solid var(--ink);
+      border-left: 6px solid var(--orange);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--cream-soft);
+      margin-bottom: 14px;
+    }
+    .query-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .split-forms {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .split-forms.single-col { grid-template-columns: 1fr; }
+    .asg-split {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .sub-list { display: flex; flex-direction: column; gap: 8px; }
+    .sub-row {
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .assignment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .dash-grid, .split-forms, .asg-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  {% set cur_dept = selected_department or department or 'CSE' %}
+  {% set f_obj = faculty if faculty is defined and faculty else {} %}
+  {% set f_name = f_obj.name or name or 'Faculty' %}
+  {% set f_id = f_obj.faculty_id or faculty_id or '--' %}
+  {% set f_dept = f_obj.department or department or 'CSE' %}
+  {% set f_email = f_obj.email or '--' %}
+  {% set f_desig = f_obj.designation or role or 'Faculty' %}
+  {% set is_hod = is_hod if is_hod is defined else ('hod' in (f_desig or '')|lower) %}
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>Smart Campus</strong>
+        <small>Faculty Portal</small>
+      </div>
+      <a class="nav-link {% if not page or page == 'dashboard' %}active{% endif %}" href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+      <a class="nav-link {% if page in ('profile', 'subjects') %}active{% endif %}" href="{{ url_for('faculty_pages', page='profile') }}">My Profile</a>
+      <a class="nav-link {% if page == 'students' %}active{% endif %}" href="{{ url_for('faculty_pages', page='students') }}">Student Details</a>
+      <a class="nav-link {% if page == 'attendance' %}active{% endif %}" href="{{ url_for('faculty_pages', page='attendance') }}">Attendance</a>
+      <a class="nav-link {% if page == 'results' %}active{% endif %}" href="{{ url_for('faculty_pages', page='results') }}">Exam Results</a>
+      <a class="nav-link {% if page == 'fees' %}active{% endif %}" href="{{ url_for('faculty_pages', page='fees') }}">Fees Details</a>
+      <a class="nav-link {% if page == 'timetable' %}active{% endif %}" href="{{ url_for('faculty_pages', page='timetable') }}">Student Timetable</a>
+      <a class="nav-link {% if page == 'queries' %}active{% endif %}" href="{{ url_for('faculty_pages', page='queries') }}">Queries &amp; Reply</a>
+      <a class="nav-link {% if page == 'assignments' %}active{% endif %}" href="{{ url_for('faculty_pages', page='assignments') }}">Assignment</a>
+      <a class="nav-link logout" href="{{ url_for('faculty_logout') }}">Logout</a>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="sc-topbar">
+        <div class="sc-top-main">
+          <div>
+            <h1 class="sc-title">Smart Campus</h1>
+            <p class="sc-sub">Information and Query Management System</p>
+          </div>
+          <div class="sc-user-strip">
+            <div class="sc-avatar">{{ f_name[0]|upper }}</div>
+            <div class="sc-meta">
+              <strong>{{ f_name }}</strong>
+              <small>{{ f_id }}</small>
+            </div>
+            <span class="sc-dept">{{ f_dept }}</span>
+          </div>
+        </div>
+        <div class="sc-greeting">
+          <h2>Hey, {{ f_name }} 👋</h2>
+          <span>Faculty ID: {{ f_id }}</span>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="flash">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if not page or page == 'dashboard' %}
+        <div class="dash-grid">
+          <section class="panel">
+            <h3><span>My Timetable</span><span class="pill">{{ f_dept }}</span></h3>
+            <div class="table-wrap">
+              <table class="compact-tt">
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>P1</th>
+                    <th>P2</th>
+                    <th>P3</th>
+                    <th>Lunch</th>
+                    <th>P4</th>
+                    <th>P5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for t in faculty_timetables or [] %}
+                    <tr>
+                      <td><strong>{{ t.day }}</strong></td>
+                      <td>{{ clean_sub(t.p1) }}</td>
+                      <td>{{ clean_sub(t.p2) }}</td>
+                      <td>{{ clean_sub(t.p3) }}</td>
+                      <td>{{ t.lunch or 'Lunch' }}</td>
+                      <td>{{ clean_sub(t.p4) }}</td>
+                      <td>{{ clean_sub(t.p5) }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="7">No faculty timetable found in database.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3><span>Post Assignment</span><span class="pill">Quick Post</span></h3>
+            <form method="POST" action="{{ url_for('faculty_post_assignment') }}" class="assignment-grid">
+              <div class="field">
+                <label for="d_asg_dept">Department</label>
+                <select id="d_asg_dept" name="department" required>
+                  {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+                    <option value="{{ d }}" {% if d == f_dept %}selected{% endif %}>{{ d }}</option>
+                  {% endfor %}
+                  <option value="ALL">ALL</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d_asg_due">Due Date</label>
+                <input id="d_asg_due" name="due_date" type="date" value="{{ today_date or '' }}" required />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="d_asg_title">Title</label>
+                <input id="d_asg_title" name="title" type="text" placeholder="Assignment title" required />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="d_asg_desc">Time &amp; Instructions</label>
+                <textarea id="d_asg_desc" name="description" rows="2" placeholder="Submission time &amp; details..." required></textarea>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <button type="submit" class="btn">Post Assignment</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h3><span>Announcements</span><span class="pill">Admin &amp; Faculty</span></h3>
+            <form method="POST" action="{{ url_for('post_announcement') }}" class="toolbar" style="margin-bottom:10px;">
+              <div class="field" style="flex:1; min-width:150px;">
+                <input name="title" type="text" placeholder="Title" required />
+              </div>
+              <div class="field" style="flex:2; min-width:190px;">
+                <input name="message" type="text" placeholder="Announcement message..." required />
+              </div>
+              <button type="submit" class="btn">Post</button>
+            </form>
+            <div class="item-list">
+              {% for ann in announcements or [] %}
+                <div class="item-card">
+                  <strong>{{ ann.title or 'Announcement' }}</strong>
+                  <div>{{ ann.message or ann.content }}</div>
+                  <small>{{ ann.posted_by or 'Admin' }} · {{ ann.created_at or '' }}</small>
+                </div>
+              {% else %}
+                <div class="item-card">No announcements yet.</div>
+              {% endfor %}
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3><span>Events</span><span class="pill">Admin</span></h3>
+            <div class="item-list">
+              {% for ev in events or [] %}
+                <div class="item-card">
+                  <strong>{{ ev.title or ev.event_name }}</strong>
+                  <div>{{ ev.description or '' }}</div>
+                  <small>{{ ev.event_date or ev.date or '' }}</small>
+                </div>
+              {% else %}
+                <div class="item-card">No upcoming events.</div>
+              {% endfor %}
+            </div>
+          </section>
+        </div>
+
+      {% elif page in ('profile', 'subjects') %}
+        <section class="panel">
+          <h3><span>My Profile</span><span class="pill">{{ f_desig }}</span></h3>
+          <div class="profile-stack">
+            <div class="profile-line"><small>Name</small><strong>{{ f_name }}</strong></div>
+            <div class="profile-line"><small>Faculty ID</small><strong>{{ f_id }}</strong></div>
+            <div class="profile-line"><small>Department</small><strong>{{ f_dept }}</strong></div>
+            <div class="profile-line"><small>Email</small><strong>{{ f_email }}</strong></div>
+            <div class="profile-line">
+              <small>Assigned Subject</small>
+              <strong>{{ f_obj.assigned_subjects or 'No subjects assigned yet' }}</strong>
+            </div>
+          </div>
+          <div class="roles-box">
+            <h4>Roles &amp; Responsibilities</h4>
+            <ul>
+              {% if roles_and_responsibilities %}
+                {% for r in roles_and_responsibilities %}
+                  <li>{{ r }}</li>
+                {% endfor %}
+              {% else %}
+                <li>Deliver assigned {{ f_dept }} coursework, conduct labs, and monitor student academic progress.</li>
+                <li>Update attendance, internal marks, exam results, and fee records in SQLite.</li>
+                <li>Maintain department timetables, post assignments, and review student PDF submissions.</li>
+                <li>Respond promptly to student queries and coordinate HOD/Admin approvals.</li>
+              {% endif %}
+            </ul>
+          </div>
+        </section>
+
+      {% elif page == 'students' %}
+        <section class="panel">
+          <h3><span>Student Details</span><span class="pill">{{ cur_dept }}</span></h3>
+          <form method="GET" class="toolbar">
+            <div class="field">
+              <label for="stu_dept">Department</label>
+              <select id="stu_dept" name="department" onchange="this.form.submit()">
+                {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+                  <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Attendance %</th>
+                  <th>CGPA</th>
+                  <th>Fee Status</th>
+                  <th>Save</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in students %}
+                  <tr>
+                    <td><strong>{{ s.student_id }}</strong></td>
+                    <td><input form="f_stu_{{ s.student_id }}" name="name" value="{{ s.name or '' }}" /></td>
+                    <td><input form="f_stu_{{ s.student_id }}" name="email" value="{{ s.email or '' }}" /></td>
+                    <td><input form="f_stu_{{ s.student_id }}" name="attendance_pct" type="number" step="0.1" value="{{ s.attendance_pct or 0 }}" style="width:80px" /></td>
+                    <td><input form="f_stu_{{ s.student_id }}" name="cgpa" value="{{ s.cgpa or '' }}" style="width:75px" /></td>
+                    <td><input form="f_stu_{{ s.student_id }}" name="fee_status" value="{{ s.fee_status or '' }}" style="width:120px" /></td>
+                    <td>
+                     <form id="f_stu_{{ s.student_id }}" method="POST" action="{{ url_for('faculty_update_student') }}">
+                    <input type="hidden" name="student_id" value="{{ s.student_id }}" />
+                    <input type="hidden" name="department" value="{{ cur_dept }}" />
+                    <input type="hidden" name="pending_fee_amount" value="{{ s.pending_fee_amount or 0 }}" />
+                    <button type="submit" class="btn">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7">No students in this department.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  {% elif page == 'attendance' %}
+    <section class="panel">
+      <h3><span>Mark Attendance</span><span class="pill">{{ cur_dept }}</span></h3>
+      <form method="POST" action="{{ url_for('faculty_save_attendance') }}">
+        <div class="toolbar">
+          <div class="field">
+            <label for="att_dept">Department</label>
+            <select id="att_dept" name="department" onchange="location.href='?department=' + encodeURIComponent(this.value)">
+              {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+                <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="att_date">Date</label>
+            <input id="att_date" name="attendance_date" type="date" value="{{ today_date or '' }}" required />
+          </div>
+          <div class="field">
+            <label for="att_sub">Subject</label>
+            <input id="att_sub" name="subject_name" type="text" value="{{ (f_obj.assigned_subjects or '').split(',')[0].strip() }}" required />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student ID</th><th>Student Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+                <tr>
+                  <td>{{ s.student_id }}</td>
+                  <td>{{ s.name }}</td>
+                  <td>
+                    <select name="status_{{ s.student_id }}">
+                      <option value="Present" selected>Present</option>
+                      <option value="Absent">Absent</option>
+                    </select>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;"><button type="submit" class="btn">Save Attendance</button></div>
+      </form>
+    </section>
+
+  {% elif page == 'results' %}
+    <section class="panel">
+      <h3><span>Enter Exam Results</span><span class="pill">{{ cur_dept }}</span></h3>
+      <form method="POST" action="{{ url_for('faculty_save_results') }}">
+        <div class="toolbar">
+          <div class="field">
+            <label for="res_dept">Department</label>
+            <select id="res_dept" name="department" onchange="location.href='?department=' + encodeURIComponent(this.value)">
+              {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+                <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="exam_date">Exam Date</label>
+            <input id="exam_date" name="exam_date" type="date" value="{{ today_date or '' }}" required />
+          </div>
+          <div class="field">
+            <label for="exam_name">Exam Name</label>
+            <input id="exam_name" name="exam_name" type="text" placeholder="e.g. Internal 1 / Semester" required />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student ID</th><th>Student Name</th><th>Internal</th><th>Exam Marks / Result</th></tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+                <tr>
+                  <td>{{ s.student_id }}</td>
+                  <td>{{ s.name }}</td>
+                  <td><input name="internal_{{ s.student_id }}" type="number" step="0.5" value="{{ s.avg_internal or 0 }}" style="width:90px" /></td>
+                  <td><input name="result_{{ s.student_id }}" type="text" value="{{ s.exam_result or '' }}" placeholder="Marks or Pass/Fail" /></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;"><button type="submit" class="btn">Save Results</button></div>
+      </form>
+    </section>
+
+  {% elif page == 'fees' %}
+    <section class="panel">
+      <h3><span>Fees Details</span><span class="pill">{{ cur_dept }}</span></h3>
+      <form method="GET" class="toolbar">
+        <div class="field">
+          <label for="fee_dept">Department</label>
+          <select id="fee_dept" name="department" onchange="this.form.submit()">
+            {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+              <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Fee Status</th>
+              <th>Pending Fee (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              {% set st = (s.fee_status or 'Paid')|lower %}
+              <tr>
+                <td><strong>{{ s.student_id }}</strong></td>
+                <td>{{ s.name }}</td>
+                <td>
+                  <select form="f_fee_{{ s.student_id }}" name="fee_status">
+                    <option value="Paid" {% if st == 'paid' %}selected{% endif %}>Paid</option>
+                    <option value="Partial" {% if st == 'partial' %}selected{% endif %}>Partial</option>
+                    <option value="Pending" {% if st == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="Unpaid" {% if st == 'unpaid' %}selected{% endif %}>Unpaid</option>
+                  </select>
+                </td>
+                <td>
+                  <input form="f_fee_{{ s.student_id }}" name="pending_fee_amount" type="number" step="1" min="0"
+                         value="{{ 0 if st == 'paid' else (s.pending_fee_amount or 0) }}" style="width:110px" />
+                </td>
+                <td>
+                  <form id="f_fee_{{ s.student_id }}" method="POST" action="{{ url_for('faculty_update_student') }}">
+                    <input type="hidden" name="student_id" value="{{ s.student_id }}" />
+                    <input type="hidden" name="department" value="{{ cur_dept }}" />
+                    <input type="hidden" name="name" value="{{ s.name or '' }}" />
+                    <input type="hidden" name="email" value="{{ s.email or '' }}" />
+                    <input type="hidden" name="attendance_pct" value="{{ s.attendance_pct or 0 }}" />
+                    <input type="hidden" name="cgpa" value="{{ s.cgpa or '' }}" />
+                    <button type="submit" class="btn">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5">No fee records found for {{ cur_dept }}.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  {% elif page == 'timetable' %}
+    <section class="panel">
+      <h3><span>View &amp; Edit Student Timetable</span><span class="pill">{{ cur_dept }}</span></h3>
+      <form method="GET" class="toolbar">
+        <div class="field">
+          <label for="tt_dept">Department</label>
+          <select id="tt_dept" name="department" onchange="this.form.submit()">
+            {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+              <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>P1 (Subject)</th>
+              <th>P2 (Subject)</th>
+              <th>P3 (Subject)</th>
+              <th>Lunch</th>
+              <th>P4 (Subject)</th>
+              <th>P5 (Subject)</th>
+              <th>Save</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in student_timetables or [] %}
+              <tr>
+                <td><strong>{{ t.day }}</strong></td>
+                <td><input form="f_tt_{{ t.id }}" name="p1" value="{{ clean_sub(t.p1) }}" style="width:125px" /></td>
+                <td><input form="f_tt_{{ t.id }}" name="p2" value="{{ clean_sub(t.p2) }}" style="width:125px" /></td>
+                <td><input form="f_tt_{{ t.id }}" name="p3" value="{{ clean_sub(t.p3) }}" style="width:125px" /></td>
+                <td><input form="f_tt_{{ t.id }}" name="lunch" value="{{ t.lunch or 'Lunch' }}" style="width:90px" /></td>
+                <td><input form="f_tt_{{ t.id }}" name="p4" value="{{ clean_sub(t.p4) }}" style="width:125px" /></td>
+                <td><input form="f_tt_{{ t.id }}" name="p5" value="{{ clean_sub(t.p5) }}" style="width:125px" /></td>
+                <td>
+                  <form id="f_tt_{{ t.id }}" method="POST" action="{{ url_for('faculty_update_student_timetable') }}">
+                    <input type="hidden" name="id" value="{{ t.id }}" />
+                    <input type="hidden" name="department" value="{{ cur_dept }}" />
+                    <button type="submit" class="btn">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="8">No student timetable rows found for {{ cur_dept }}.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  {% elif page == 'queries' %}
+    <section class="panel">
+      <h3><span>Queries &amp; Reply ({{ f_dept }})</span><span class="pill">{{ queries|length }}</span></h3>
+      {% for q in queries %}
+        <div class="query-card">
+          <div class="query-head">
+            <div>
+              <strong>#{{ q.query_id }} · {{ q.subject }}</strong>
+              <div><small>Student: {{ q.student_name or q.student_id }} ({{ q.student_id }}) · Dept: {{ q.department or '-' }}</small></div>
+            </div>
+            <div>
+              <span class="pill">{{ q.status or 'Pending' }}</span>
+              <small>Assigned: {{ q.assigned_faculty_name or 'Unassigned' }}</small>
+            </div>
+          </div>
+          <p style="margin:0 0 8px;">{{ q.message }}</p>
+          {% if q.reply %}
+            <div class="flash" style="margin-bottom:8px;">Reply: {{ q.reply }}</div>
+          {% endif %}
+          <div class="split-forms {% if not is_hod %}single-col{% endif %}">
+            {% if is_hod %}
+              <form method="POST" action="{{ url_for('faculty_reassign_query') }}">
+                <input type="hidden" name="query_id" value="{{ q.query_id }}" />
+                <div class="field">
+                  <label>Re-assign to Department Staff (HOD Only)</label>
+                  <select name="target_faculty_email" required>
+                    {% for f in dept_faculty or [] %}
+                      <option value="{{ f.email }}" {% if q.assigned_faculty_name == f.name %}selected{% endif %}>
+                        {{ f.name }} ({{ f.designation or 'Faculty' }})
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-dark">Re-assign Query</button>
+              </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('faculty_reply_query') }}">
+              <input type="hidden" name="query_id" value="{{ q.query_id }}" />
+              <div class="field">
+                <label>Reply to Student</label>
+                <textarea name="reply" rows="2" placeholder="Write reply..." required>{{ q.reply or '' }}</textarea>
+              </div>
+              <button type="submit" class="btn">Send Reply</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p>No queries found for your department yet.</p>
+      {% endfor %}
+    </section>
+
+  {% elif page == 'assignments' %}
+    <section class="panel">
+      <h3><span>Post Assignment</span><span class="pill">Faculty</span></h3>
+      <form method="POST" action="{{ url_for('faculty_post_assignment') }}" class="assignment-grid">
+        <div class="field">
+          <label for="asg_dept">Department</label>
+          <select id="asg_dept" name="department" required>
+            {% for d in departments or ['CSE', 'CSE AI', 'IT', 'ECE', 'Mechanical'] %}
+              <option value="{{ d }}" {% if d == cur_dept %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+            <option value="ALL">ALL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="asg_title">Title</label>
+          <input id="asg_title" name="title" type="text" placeholder="Assignment title" required />
+        </div>
+        <div class="field">
+          <label for="asg_due">Due Date</label>
+          <input id="asg_due" name="due_date" type="date" value="{{ today_date or '' }}" required />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="asg_desc">Description / Instructions</label>
+          <textarea id="asg_desc" name="description" rows="2" placeholder="Enter assignment details..." required></textarea>
+        </div>
+        <div><button type="submit" class="btn">Post Assignment</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h3><span>All Assignments</span><span class="pill">{{ assignments|length if assignments is defined else 0 }}</span></h3>
+      {% for a in assignments or [] %}
+        <div class="query-card">
+          <div class="asg-split">
+            <div>
+              <div class="query-head">
+                <div>
+                  <strong>{{ a.title }}</strong>
+                  <div><small>Department: {{ a.department }} · Posted: {{ a.created_at or '--' }} · Due Date: {{ a.due_date }}</small></div>
+                </div>
+                <form method="POST" action="{{ url_for('faculty_delete_assignment', assignment_id=a.id) }}">
+                  <button type="submit" class="btn btn-dark">Delete</button>
+                </form>
+              </div>
+              <p style="margin:0;">{{ a.description }}</p>
+            </div>
+            <div>
+              <strong style="display:block;margin-bottom:6px;font-size:13px;">Student Submissions</strong>
+              {% set subs = a.submissions if a.submissions is defined else [] %}
+              {% if subs %}
+                <div class="sub-list">
+                  {% for sub in subs %}
+                    <div class="sub-row">
+                      <div>
+                        <strong>{{ sub.student_name or sub.student_id }}</strong>
+                        {% if sub.reply_text %}<div style="font-size:12px;">Reply: {{ sub.reply_text }}</div>{% endif %}
+                      </div>
+                      {% if sub.file_url or sub.uploaded_file %}
+                        <a class="btn btn-dark" target="_blank" href="{{ sub.file_url or url_for('uploaded_file', filename=sub.uploaded_file) }}">View</a>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <small>No submissions yet.</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <p>No assignments posted yet.</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+    </div>
+  </div>
+</body>
+</html> 

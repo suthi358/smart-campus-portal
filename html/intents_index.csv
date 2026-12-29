@@ -1,0 +1,258 @@
+text,intent
+who is the hod of cse,hod
+hod of cse is,hod
+who is head of data science department,hod
+who is the hod,hod
+head of cse department name,hod
+staff of cse,staff
+faculty of cse are,staff
+who are the teachers in data science,staff
+list the professors of it department,staff
+faculty list for ece,staff
+i paid my fees partially,fees
+how much fee is pending,fees
+is my fee paid,fees
+fees,fees
+fee status,fees
+my attendance,attendance
+what is my attendance percentage,attendance
+am i short in attendance,attendance
+subject wise attendance,attendance
+how many classes did i attend,attendance
+my marks,marks
+what are my exam results,marks
+internal marks,marks
+did i pass in all subjects,marks
+show my result,marks
+my timetable,timetable
+class schedule for today,timetable
+what time is my first period,timetable
+when is the data structure class,timetable
+show weekly timetable,timetable
+assignments,assignment
+pending assignments,assignment
+i want cse department assignment,assignment
+homework for python,assignment
+what assignments are given,assignment
+when does the exam start,exam_date
+exam date,exam_date
+when is the exam,exam_date
+exam schedule,exam_date
+when will the exams begin,exam_date
+my queries,query
+status of my query,query
+did admin reply to my query,query
+check my query,query
+reply to my complaint,query
+my cgpa,cgpa
+what is my gpa,cgpa
+tell my cgpa,cgpa
+current cgpa,cgpa
+gpa please,cgpa
+events,event
+upcoming events,event
+is there any event this month,event
+pongal event date,event
+college events list,event
+announcements,announcement
+latest notice,announcement
+any new announcement,announcement
+college notices,announcement
+what is the latest news,announcement
+hall ticket,hall_ticket
+can i download hall ticket,hall_ticket
+hall ticket status,hall_ticket
+is my hall ticket issued,hall_ticket
+hall ticket hold,hall_ticket
+hi,greeting
+hello,greeting
+good morning,greeting
+hey there,greeting
+hi there,greeting
+what is python,out_of_scope
+tell me a joke,out_of_scope
+weather today,out_of_scope
+who is the prime minister,out_of_scope
+write a poem,out_of_scope
+how to cook biryani,out_of_scope
+what is 2 plus 2,out_of_scope
+what is the mark of operating system,marks
+what is the mark of data structures,marks
+whats the exam mark of database management system,marks
+my internal marks please,marks
+show my exam marks,marks
+how much mark did i get in cn,marks
+mark of python subject,marks
+my result for oops,marks
+enna mark vandhuchu,marks
+mark evlo vandhuchu,marks
+my score in dbms,marks
+did i pass the exam,marks
+what is my grade in each subject,marks
+internal mark of computer networks,marks
+exam result of data structure,marks
+who is the hod of cse,hod
+who is the head of cse department,hod
+hod of it department,hod
+who is hod for ece,hod
+cse hod name,hod
+head of mechanical department,hod
+hod of ai and ds,hod
+enna hod yaaru cse ku,hod
+cse department head yaaru,hod
+who is the head of ece,hod
+staff list of cse,staff
+faculty of it department,staff
+list the teachers of ece,staff
+who are the lecturers in mechanical,staff
+cse staff names,staff
+professors of cse department,staff
+faculty for ai and ds,staff
+cse la staff yaaru,staff
+it department teachers list,staff
+who teaches in cse,staff
+list out the faculty of cse,staff
+tuesday timetable,timetable
+monday class schedule,timetable
+wednesday timetable please,timetable
+what is thursday timetable,timetable
+friday classes,timetable
+saturday timetable,timetable
+my timetable for monday,timetable
+show timetable of tuesday,timetable
+what subjects on wednesday,timetable
+first period on monday,timetable
+which class is on friday,timetable
+timetable for thursday,timetable
+mon time table,timetable
+tues class timings,timetable
+weekly timetable,timetable
+exam date,exam_date
+when is the exam,exam_date
+when will the exams start,exam_date
+exam timetable,exam_date
+internal exam date,exam_date
+when does the semester exam begin,exam_date
+exam kab hai,exam_date
+exam eppo varum,exam_date
+when is the next exam,exam_date
+exam start date,exam_date
+what is the date of the exam,exam_date
+how many days left for exam,exam_date
+my fees paid,fees
+i paid my fees partially,fees
+how much fee is pending,fees
+fees kattiten,fees
+fee balance,fees
+fees due amount,fees
+is my fee paid fully,fees
+enna fees pending irukku,fees
+payment status,fees
+i have not paid the fees,fees
+my attendance percentage,attendance
+am i short in attendance,attendance
+how many classes did i attend,attendance
+attendance of data structures,attendance
+my attendance in cse,attendance
+attendance enna irukku,attendance
+am i eligible for exam attendance,attendance
+pending assignments,assignment
+assignment for python,assignment
+homework of data structures,assignment
+i want cse department assignment,assignment
+what assignments are given,assignment
+assignment last date,assignment
+oops assignment details,assignment
+enna assignment kuduthaanga,assignment
+assignment list for it,assignment
+my cgpa,cgpa
+what is my gpa,cgpa
+current cgpa,cgpa
+cgpa enna irukku,cgpa
+tell me my cgpa,cgpa
+my query status,query
+did admin reply to my query,query
+check my complaint,query
+reply to my query,query
+my queries,query
+what is my query status,query
+upcoming events,event
+any event this month,event
+college events list,event
+pongal event,event
+events in january,event
+latest announcement,announcement
+any new notice,announcement
+college announcements,announcement
+latest news,announcement
+notices please,announcement
+can i download hall ticket,hall_ticket
+hall ticket status,hall_ticket
+is my hall ticket issued,hall_ticket
+hall ticket hold,hall_ticket
+hall ticket kidaikuma,hall_ticket
+hey,greeting
+hi there,greeting
+good evening,greeting
+hai,greeting
+hello there,greeting
+vanakkam,greeting
+who are you,out_of_scope
+what is the capital of india,out_of_scope
+tell me a joke,out_of_scope
+recipe for dosa,out_of_scope
+who will win the match,out_of_scope
+what is the stock price of tcs,out_of_scope
+how to learn guitar,out_of_scope
+movie recommendation,out_of_scope
+what is 10 into 5,out_of_scope
+write a story about dog,out_of_scope
+show me the timetable for tuesday,timetable
+what is my timetable on monday,timetable
+which subjects are there on wednesday,timetable
+thursday ku enna class irukku,timetable
+friday timetable pls,timetable
+saturday class list,timetable
+monday first hour class,timetable
+tuesday second period subject,timetable
+what is the schedule for wednesday,timetable
+time table for cse department,timetable
+timetable of ece,timetable
+class timings on thursday,timetable
+daily schedule,timetable
+my weekly class schedule,timetable
+which period is maths on friday,timetable
+tell me monday classes,timetable
+who teaches us on monday,staff
+who are the faculty members,staff
+list of teachers in cse,staff
+staff details of it department,staff
+how many faculty in cse,staff
+faculty names of mechanical,staff
+teachers of ai and ds department,staff
+show all staff in ece,staff
+faculty list please,staff
+who are our professors,staff
+staff members of cse,staff
+cse la yaaru yaaru teachers,staff
+lecturers in it department,staff
+which faculty teaches cse subjects,staff
+professor names in ece,staff
+faculty of data structures subject,staff
+who is the teacher for oops,staff
+what is the weather today,out_of_scope
+who is the cricket captain,out_of_scope
+who is the president of india,out_of_scope
+what is artificial intelligence,out_of_scope
+explain machine learning,out_of_scope
+who discovered gravity,out_of_scope
+how to make tea,out_of_scope
+latest mobile phone price,out_of_scope
+song recommendations,out_of_scope
+translate hello to tamil,out_of_scope
+tell me about india,out_of_scope
+what is bitcoin,out_of_scope
+sing a song,out_of_scope
+how to lose weight,out_of_scope
+what is the time now,out_of_scope
+solve 5 plus 7,out_of_scope

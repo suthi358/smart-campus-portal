@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard - Smart Campus</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --navy:#0C1B48;
+  --glacier:#62A7EA;
+  --lemon:#F2EA1E;
+  --bg:#f4f7fc;
+  --card:#ffffff;
+  --border:#dbe5f2;
+  --black:#000000;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--bg);color:var(--navy)}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:116px;background:var(--navy);padding:14px 8px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.sidebar a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#dceafe;padding:9px 6px;border-radius:10px;font-size:10.5px;font-weight:600;text-align:center;transition:0.2s}
+.sidebar a i{font-size:15px}
+.sidebar a:hover{background:rgba(98,167,234,0.22);color:#ffffff}
+.sidebar a.active{background:var(--lemon);color:var(--navy);font-weight:800}
+
+.wrap{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* Topbar */
+.topbar{min-height:72px;background:var(--card);border-bottom:2px solid var(--glacier);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:20}
+.brand-box{display:flex;flex-direction:column}
+.brand-main{font-size:21px;font-weight:900;color:var(--navy);letter-spacing:0.3px;line-height:1.15}
+.brand-sub{font-size:10.5px;font-weight:600;color:#334155;margin-top:2px;line-height:1.2}
+
+.top-right{display:flex;align-items:center;gap:14px}
+
+.prof-wrap{position:relative}
+.prof-btn{display:flex;align-items:center;gap:10px;cursor:pointer;background:#eef6ff;border:1px solid var(--glacier);padding:5px 10px;border-radius:999px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);color:var(--lemon);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.prof-meta{display:flex;flex-direction:column}
+.prof-name{font-size:12.5px;font-weight:800;color:var(--navy)}
+.prof-reg{font-size:10.5px;color:#1e293b;font-weight:700}
+.menu{position:absolute;top:52px;right:0;width:200px;background:var(--card);border:1px solid var(--glacier);border-radius:12px;box-shadow:0 10px 25px rgba(12,27,72,0.15);display:none;overflow:hidden}
+.menu.show{display:block}
+.menu a{display:flex;align-items:center;gap:10px;padding:11px 15px;text-decoration:none;color:var(--navy);font-size:13px;font-weight:600}
+.menu a:hover{background:#eaf4fe}
+.menu a.logout{color:#b91c1c;border-top:1px solid var(--border)}
+
+/* Main Grid */
+.main{padding:18px 22px;display:flex;flex-direction:column;gap:16px}
+.greet-banner{background:linear-gradient(95deg,rgba(98,167,234,0.28),rgba(242,234,30,0.22));border:1px solid var(--glacier);border-left:6px solid var(--navy);border-radius:12px;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.greet-title{font-size:21px;font-weight:800;color:var(--black)}
+.greet-sub{font-size:12px;font-weight:700;color:var(--navy);margin-top:3px}
+.dept-badge{background:var(--navy);color:var(--lemon);padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:800}
+
+.grid-main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.left-col,.right-col{display:flex;flex-direction:column;gap:16px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(12,27,72,0.04)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(98,167,234,0.35)}
+.card-head h3{font-size:15.5px;font-weight:800;color:var(--navy)}
+
+/* Attendance Cards */
+.att-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.att-box{border-radius:10px;padding:12px;border:1px solid var(--glacier);display:flex;flex-direction:column;gap:4px}
+.att-overall{background:var(--navy);color:#ffffff;border-color:var(--navy)}
+.att-overall .att-val{color:var(--lemon)}
+.att-sub-card{background:linear-gradient(135deg,#eaf4fe,#fffde0)}
+.att-val{font-size:20px;font-weight:900;color:var(--navy)}
+.att-label{font-size:11.5px;font-weight:700;line-height:1.3}
+.att-overall .att-label{color:#e2e8f0}
+.att-sub-card .att-label{color:var(--navy)}
+
+/* Timetable */
+.wrap-tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 7px;border:1px solid #dbe5f2;text-align:center}
+th.day-time-col,td.day-col,td.time-col{color:var(--black);font-weight:800;background:#eef6ff}
+th{background:var(--navy);color:#ffffff;font-weight:700}
+th.day-time-col{background:var(--lemon);color:var(--black)}
+.subj-pill{background:rgba(98,167,234,0.25);color:var(--navy);border:1px solid var(--glacier);padding:3px 6px;border-radius:6px;font-weight:700;font-size:11px;display:inline-block}
+.free-txt{color:#64748b;font-size:11px;font-weight:600}
+
+/* Announcements, Assignments & Events */
+.item-box{background:#f8fbff;border:1px solid var(--border);border-left:4px solid var(--glacier);border-radius:9px;padding:11px 12px;margin-bottom:10px}
+.item-box:last-child{margin-bottom:0}
+.item-title{font-size:13px;font-weight:800;color:var(--navy)}
+.item-meta{font-size:11px;color:#475569;margin-top:2px;font-weight:600}
+.item-desc{font-size:12px;color:#1e293b;margin-top:5px}
+
+.action-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-yes{background:var(--navy);color:var(--lemon);border:0;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer}
+.btn-no{background:var(--lemon);color:var(--black);border:1px solid var(--navy);padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer}
+.btn-upload{background:var(--glacier);color:var(--navy);border:0;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer}
+.upload-form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px dashed #cbd5e1}
+.upload-form input[type="file"]{font-size:11px;max-width:210px}
+.status-tag{background:var(--lemon);color:var(--black);padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800}
+
+.event-box{background:#fffef0;border:1px solid #e6dc25;border-left:4px solid var(--navy);border-radius:9px;padding:11px 12px;margin-bottom:10px}
+.event-box:last-child{margin-bottom:0}
+.empty{text-align:center;color:#64748b;padding:14px;font-size:12.5px;font-weight:600}
+
+@media(max-width:960px){.grid-main{grid-template-columns:1fr}}
+@media(max-width:700px){.layout{flex-direction:column}.sidebar{width:100%;flex-direction:row;overflow-x:auto}}
+</style>
+</head>
+<body>
+
+{% set stu_name = name or (student['name'] if student is defined and student else 'Student') %}
+{% set stu_id = student_id or (student['student_id'] if student is defined and student else '--') %}
+{% set stu_dept = department or (student['department'] if student is defined and student else '--') %}
+{% set dept_norm = (stu_dept or '')|lower|replace(' ','')|replace('-','')|replace('_','') %}
+
+{# Department-specific timetable resolution from DB #}
+{% set raw_tt = timetable_rows if timetable_rows is defined and timetable_rows else [] %}
+{% if not raw_tt and department_timetables is defined and department_timetables %}
+  {% if stu_dept in department_timetables %}
+    {% set raw_tt = department_timetables[stu_dept] %}
+  {% elif dept_norm in department_timetables %}
+    {% set raw_tt = department_timetables[dept_norm] %}
+  {% endif %}
+{% endif %}
+{% if not raw_tt and timetables is defined and timetables %}
+  {% if stu_dept in timetables %}
+    {% set raw_tt = timetables[stu_dept] %}
+  {% elif dept_norm in timetables %}
+    {% set raw_tt = timetables[dept_norm] %}
+  {% endif %}
+{% endif %}
+
+{% set tt_ns = namespace(rows=[]) %}
+{% for row in raw_tt %}
+  {% set r_dept = (row.department or row.dept or '')|lower|replace(' ','')|replace('-','')|replace('_','') %}
+  {% if not r_dept or not dept_norm or r_dept == dept_norm %}
+    {% set _ = tt_ns.rows.append(row) %}
+  {% endif %}
+{% endfor %}
+{% set active_tt_rows = tt_ns.rows if tt_ns.rows else raw_tt %}
+
+{# Pending Assignments: show ONLY staff-posted assignments not yet completed/submitted/uploaded by student #}
+{% set raw_asg = pending_assignments if pending_assignments is defined and pending_assignments else (assignments if assignments is defined and assignments else []) %}
+{% set done_ids = submitted_assignment_ids if submitted_assignment_ids is defined and submitted_assignment_ids else (completed_assignment_ids if completed_assignment_ids is defined and completed_assignment_ids else []) %}
+{% set done_ns = namespace(ids=[]) %}
+{% for did in done_ids %}
+  {% set _ = done_ns.ids.append(did|string) %}
+{% endfor %}
+{% set pending_ns = namespace(rows=[]) %}
+{% for asg in raw_asg %}
+  {% set aid_str = (asg.id if asg.id is defined else '')|string %}
+  {% set st_val = (asg.status or asg.completion_status or asg.submission_status or '')|lower|trim %}
+  {% set has_upload = (asg.uploaded_file is defined and asg.uploaded_file) or (asg.file_path is defined and asg.file_path) or (asg.submitted_file is defined and asg.submitted_file) or (asg.is_submitted is defined and asg.is_submitted) or (asg.is_completed is defined and asg.is_completed) %}
+  {% set is_done = (aid_str in done_ns.ids) or has_upload or (st_val in ['yes','completed','complete','submitted','done','uploaded','finished']) %}
+  {% if not is_done %}
+    {% set _ = pending_ns.rows.append(asg) %}
+  {% endif %}
+{% endfor %}
+{% set filtered_pending_assignments = pending_ns.rows %}
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="{{ url_for('student_dashboard') }}" class="active"><i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span></a>
+    <a href="{{ url_for('student_pages', page='profile') }}"><i class="fa-regular fa-user"></i><span>Student Profile</span></a>
+    <a href="{{ url_for('student_pages', page='subjects') }}"><i class="fa-solid fa-book-open"></i><span>Semester-wise Subjects</span></a>
+    <a href="{{ url_for('student_pages', page='attendance') }}"><i class="fa-regular fa-calendar-check"></i><span>Attendance Details</span></a>
+    <a href="{{ url_for('student_pages', page='marks') }}"><i class="fa-solid fa-graduation-cap"></i><span>Exam Results</span></a>
+    <a href="{{ url_for('student_pages', page='fees_paid') }}"><i class="fa-regular fa-credit-card"></i><span>Fee Details</span></a>
+    <a href="{{ url_for('student_pages', page='hall_ticket') }}"><i class="fa-solid fa-ticket"></i><span>Hall Ticket</span></a>
+    <a href="{{ url_for('student_pages', page='submit_query') }}"><i class="fa-regular fa-circle-question"></i><span>Submit Query</span></a>
+    <a href="{{ url_for('student_pages', page='my_queries') }}"><i class="fa-regular fa-comment-dots"></i><span>My Queries</span></a>
+    <a href="{{ url_for('student_pages', page='faculty') }}"><i class="fa-solid fa-chalkboard-user"></i><span>Faculty Details</span></a>
+    <a href="{{ url_for('student_pages', page='department') }}"><i class="fa-solid fa-clipboard-list"></i><span>Assignments</span></a>
+    <a href="{{ url_for('student_pages', page='ai_chatbot') }}"><i class="fa-solid fa-robot"></i><span>AI Chatbot</span></a>
+  </aside>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-box">
+        <span class="brand-main">Smart Campus</span>
+        <span class="brand-sub">Information and Query Management System</span>
+      </div>
+
+      <div class="top-right">
+        <div class="prof-wrap" id="profWrap">
+          <div class="prof-btn" onclick="document.getElementById('profMenu').classList.toggle('show')">
+            <div class="avatar">{{ stu_name[0]|upper }}</div>
+            <div class="prof-meta">
+              <span class="prof-name">{{ stu_name|upper }} <i class="fa-solid fa-caret-down"></i></span>
+              <span class="prof-reg">{{ stu_id|upper }}</span>
+            </div>
+          </div>
+          <div class="menu" id="profMenu">
+            <a href="{{ url_for('student_pages', page='profile') }}"><i class="fa-regular fa-user"></i>Profile</a>
+            <a href="{{ url_for('student_pages', page='change_password') }}"><i class="fa-solid fa-key"></i>Change Password</a>
+            <a href="{{ url_for('student_logout') }}" class="logout"><i class="fa-solid fa-power-off"></i>Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="greet-banner">
+        <div>
+          <h2 class="greet-title">Hey, {{ stu_name }} <i class="fa-solid fa-hands-clapping" style="color:#0C1B48"></i></h2>
+          <p class="greet-sub">Reg No: {{ stu_id }}</p>
+        </div>
+        <span class="dept-badge">{{ stu_dept }}</span>
+      </div>
+
+      <div class="grid-main">
+        <div class="left-col">
+          <!-- Attendance Overview -->
+          <section class="card">
+            <div class="card-head">
+              <h3>Attendance Overview</h3>
+              <span class="status-tag">Live DB</span>
+            </div>
+            <div class="att-grid">
+              <div class="att-box att-overall">
+                <span class="att-val">{{ overall_attendance if overall_attendance is defined and overall_attendance is not none else 0 }}%</span>
+                <span class="att-label">Overall Attendance</span>
+              </div>
+              {% if subject_attendance %}
+                {% for item in subject_attendance %}
+                <div class="att-box att-sub-card">
+                  <span class="att-val">{{ item.pct if item.pct is defined else (item.percentage if item.percentage is defined else 0) }}%</span>
+                  <span class="att-label">{{ item.subject or item.subject_name or 'Subject' }}</span>
+                </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </section>
+
+          <!-- Weekly Timetable (Department-wise from DB, clean subject names) -->
+          <section class="card">
+            <div class="card-head">
+              <h3>Weekly Timetable</h3>
+              <span class="status-tag">{{ stu_dept }}</span>
+            </div>
+            {% set days = timetable_days if timetable_days is defined and timetable_days else ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] %}
+            {% if active_tt_rows %}
+            <div class="wrap-tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="day-time-col">Day / Time</th>
+                    {% for d in days %}
+                    <th>{{ d }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in active_tt_rows %}
+                  <tr>
+                    <td class="time-col">{{ row.time_slot or row.time or '--' }}</td>
+                    {% for d in days %}
+                      {% set cell = row.slots[d] if row.slots is defined and d in row.slots else (row[d|lower] if row[d|lower] is defined else '') %}
+                      {% set clean_cell = (cell|string).split('(')[0].strip() if cell else '' %}
+                    <td>
+                      {% if clean_cell %}
+                        <span class="subj-pill">{{ clean_cell }}</span>
+                      {% else %}
+                        <span class="free-txt">--</span>
+                      {% endif %}
+                    </td>
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="empty">No timetable records found for {{ stu_dept }} in database.</div>
+            {% endif %}
+          </section>
+        </div>
+
+        <div class="right-col">
+          <!-- Announcements -->
+          <section class="card">
+            <div class="card-head">
+              <h3>Announcements</h3>
+            </div>
+            {% if announcements %}
+              {% for ann in announcements %}
+              <div class="item-box">
+                <div class="item-title">{{ ann.title or ann.subject or 'Announcement' }}</div>
+                <div class="item-meta">{{ ann.posted_by or 'Admin' }}{% if ann.created_at %} &bull; {{ ann.created_at }}{% endif %}</div>
+                {% if ann.message or ann.description %}
+                <div class="item-desc">{{ ann.message or ann.description }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty">No announcements yet.</div>
+            {% endif %}
+          </section>
+
+          <!-- Pending Assignments (Only incomplete/unsubmitted staff assignments) -->
+          <section class="card">
+            <div class="card-head">
+              <h3>Pending Assignments</h3>
+              <span class="status-tag">{{ filtered_pending_assignments|length }}</span>
+            </div>
+            {% if filtered_pending_assignments %}
+              {% for asg in filtered_pending_assignments %}
+              <div class="item-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div class="item-title">{{ asg.title or asg.assignment_title or 'Assignment' }}</div>
+                  <span class="status-tag">{{ asg.status or 'Pending' }}</span>
+                </div>
+                <div class="item-meta">
+                  {{ asg.subject or asg.course or 'Subject' }}
+                  {% if asg.due_date %} &bull; Due: {{ asg.due_date }}{% endif %}
+                  {% if asg.faculty_name or asg.staff_name %} &bull; {{ asg.faculty_name or asg.staff_name }}{% endif %}
+                </div>
+                {% if asg.description %}
+                <div class="item-desc">{{ asg.description }}</div>
+                {% endif %}
+
+                <div class="action-row">
+                  <form method="POST" action="{{ url_for('assignment_status') if 'assignment_status' in current_app.view_functions else '' }}" style="display:inline">
+                    <input type="hidden" name="assignment_id" value="{{ asg.id }}">
+                    <input type="hidden" name="status" value="Yes">
+                    <button type="submit" class="btn-yes">Yes</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('assignment_status') if 'assignment_status' in current_app.view_functions else '' }}" style="display:inline">
+                    <input type="hidden" name="assignment_id" value="{{ asg.id }}">
+                    <input type="hidden" name="status" value="No">
+                    <button type="submit" class="btn-no">No</button>
+                  </form>
+                </div>
+
+                <form method="POST" action="{{ url_for('upload_assignment') if 'upload_assignment' in current_app.view_functions else '' }}" enctype="multipart/form-data" class="upload-form">
+                  <input type="hidden" name="assignment_id" value="{{ asg.id }}">
+                  <input type="hidden" name="faculty_id" value="{{ asg.faculty_id or asg.staff_id or '' }}">
+                  <input type="file" name="assignment_file" accept=".pdf,application/pdf" required>
+                  <button type="submit" class="btn-upload"><i class="fa-solid fa-upload"></i> Upload</button>
+                </form>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty">No pending assignments.</div>
+            {% endif %}
+          </section>
+
+          <!-- Events (From Faculty / DB, Below Pending Assignments) -->
+          <section class="card">
+            <div class="card-head">
+              <h3>Events</h3>
+            </div>
+            {% if events %}
+              {% for ev in events %}
+              <div class="event-box">
+                <div class="item-title">{{ ev.title or ev.event_name or 'Campus Event' }}</div>
+                <div class="item-meta">
+                  {% if ev.event_date or ev.date %}{{ ev.event_date or ev.date }}{% endif %}
+                  {% if ev.venue %} &bull; {{ ev.venue }}{% endif %}
+                  {% if ev.faculty_name %} &bull; {{ ev.faculty_name }}{% endif %}
+                </div>
+                {% if ev.description %}
+                <div class="item-desc">{{ ev.description }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty">No upcoming events.</div>
+            {% endif %}
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+document.addEventListener('click', function(e) {
+  const wrap = document.getElementById('profWrap');
+  const menu = document.getElementById('profMenu');
+  if (wrap && menu && !wrap.contains(e.target)) {
+    menu.classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>

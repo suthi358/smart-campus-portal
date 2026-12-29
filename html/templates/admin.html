@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Smart Campus</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* BACKGROUND IMAGE */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("{{ url_for('static', filename='admin.jpeg') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(2px);
+      transform: scale(1.03);
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.25);
+      z-index: -1;
+    }
+
+    /* NAVBAR */
+    nav {
+      background: rgba(13, 43, 94, 0.65);
+      backdrop-filter: blur(6px);
+      color: white;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav .brand {
+      font-weight: 800;
+      font-size: 16px;
+      color: white;
+    }
+
+    nav .links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 18px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* LOGIN CONTAINER */
+    .container {
+      max-width: 440px;
+      margin: 35px auto;
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    h1 {
+      color: white;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    .subtitle {
+      color: #fde047;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* LOGIN BOX */
+    .login-box {
+      border: 2px solid #111;
+      border-radius: 8px;
+      padding: 22px;
+      background: rgba(203, 213, 225, 0.90);
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      color: #111;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #64748b;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .remember {
+      font-weight: 700;
+      color: #222;
+    }
+
+    .forgot {
+      color: #92400e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #5a8ec9;
+      color: white;
+      border: 1px solid #111;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #356da8;
+    }
+
+    .note {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="brand">
+      🎓 Smart campus information and query management system
+    </div>
+
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="#">About</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <h1>ADMIN LOGIN</h1>
+    <p class="subtitle">Access administrative dashboard</p>
+
+    <div class="login-box">
+
+      <form action="/admin" method="POST">
+
+        <label>Admin ID or Email</label>
+        <input
+          type="text"
+          name="admin_id"
+          placeholder="Enter your Admin ID or Email"
+          required
+        >
+
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          placeholder="Enter your Password"
+          required
+        >
+
+        <div class="row">
+
+          <span class="remember">
+            <input type="checkbox">
+            Remember me
+          </span>
+
+          <a href="#" class="forgot">Forgot Password?</a>
+
+        </div>
+
+        <button type="submit">LOGIN</button>
+
+        <div class="note">
+          Authorised personnel only
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</body>
+</html>

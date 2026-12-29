@@ -1,0 +1,10 @@
+{
+    "students": {
+        "STU2026002": {
+            "name": "Meera B",
+            "email": "meera.b002@college.edu.in",
+            "password": "scrypt:32768:8:1$9HLFVQC3gc0xOOqQ$b9ddcb6bd19a431deebc814e5d97905e429caaa25c75adbf63536d7472f2d210f2c90b1f9214f5a0b7c516a0e7d5c296321bb4e81d8d248e2c444f4c1cda7cfa"
+        }
+    },
+    "faculty": {}
+}

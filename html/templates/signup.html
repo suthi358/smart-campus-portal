@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Sign Up - Smart Campus</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND IMAGE */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url("/static/GRADUATION.jpeg") center/cover no-repeat;
+    filter: blur(3px);
+    transform: scale(1.04);
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.25);
+    z-index: -1;
+}
+
+nav {
+    background: rgba(13, 43, 94, 0.45);
+    backdrop-filter: blur(6px);
+    color: white;
+    padding: 12px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-weight: 800;
+    font-size: 16px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 440px;
+    margin: 36px auto;
+    padding: 0 10px;
+    text-align: center;
+}
+
+h1 {
+    color: white;
+    font-size: 28px;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+}
+
+.subtitle {
+    color: #fde047;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.login-box {
+    border: 2px solid #111;
+    border-radius: 8px;
+    padding: 24px;
+    background: rgba(203, 213, 225, 0.90);
+    text-align: left;
+}
+
+label {
+    display: block;
+    font-weight: 700;
+    color: #111;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #64748b;
+    border-radius: 5px;
+    margin-bottom: 14px;
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+button {
+    width: 100%;
+    padding: 11px;
+    background: #5a8ec9;
+    color: white;
+    border: 1px solid #111;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.message {
+    color: #b91c1c;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.signup {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d4ed8;
+}
+
+.signup a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 800;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="brand">
+        🎓 Smart Campus Information and Query Management System
+    </div>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="#">About</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>STUDENT SIGN UP</h1>
+
+    <p class="subtitle">
+        Enter your details to create your account
+    </p>
+
+    <div class="login-box">
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/signup">
+
+            <label>Student ID Number</label>
+            <input
+                type="text"
+                name="student_id"
+                placeholder="Enter your Student ID Number"
+                required
+            >
+
+            <label>Student Name</label>
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your Student Name"
+                required
+            >
+
+            <label>Email</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your Email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Create a Password"
+                required
+            >
+
+            <button type="submit">SIGN UP</button>
+
+            <div class="signup">
+                Already have an account?
+                <a href="/student">Login</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "students": {
+    "STU2026008": {
+      "updated_at": "2026-12-23 22:06:58",
+      "name": "Tamilselvi S",
+      "status": "registered"
+    }
+  },
+  "faculty": {
+    "FAC1003": {
+      "updated_at": "2026-12-24 14:50:54",
+      "name": "Dr. Senthil Nathan",
+      "department": "CSE",
+      "status": "Pending"
+    }
+  }
+}

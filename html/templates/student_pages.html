@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal - Smart Campus</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--navy:#0C1B48;--glacier:#62A7EA;--lemon:#F2EA1E;--bg:#f2f6fc;--card:#ffffff;--ink:#0b132b}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:118px;background:var(--navy);padding:14px 8px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.sidebar a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#e2efff;padding:9px 6px;border-radius:10px;font-size:10.5px;font-weight:700;text-align:center}
+.sidebar a:hover{background:rgba(98,167,234,.25);color:#fff}
+.sidebar a.active{background:var(--lemon);color:var(--navy);font-weight:900}
+.wrap{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{min-height:70px;background:var(--card);border-bottom:3px solid var(--glacier);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
+.brand-main{font-size:20px;font-weight:900;color:var(--navy);display:block}
+.brand-sub{font-size:10.5px;font-weight:700;color:#334155}
+.top-right{display:flex;align-items:center;gap:14px}
+.prof-wrap{position:relative}
+.prof-btn{display:flex;align-items:center;gap:9px;cursor:pointer;background:#e6f2ff;border:1.5px solid var(--glacier);padding:5px 11px;border-radius:999px}
+.avatar{width:35px;height:35px;border-radius:50%;background:var(--navy);color:var(--lemon);display:flex;align-items:center;justify-content:center;font-weight:900}
+.prof-name{font-size:12px;font-weight:900;color:var(--navy);display:block}
+.prof-reg{font-size:10.5px;font-weight:800;color:#1e293b}
+.menu{position:absolute;top:50px;right:0;width:190px;background:var(--card);border:1.5px solid var(--glacier);border-radius:10px;display:none;overflow:hidden;box-shadow:0 8px 20px rgba(12,27,72,.15)}
+.menu.show{display:block}
+.menu a{display:flex;align-items:center;gap:9px;padding:10px 14px;text-decoration:none;color:var(--navy);font-size:12.5px;font-weight:700}
+.menu a:hover{background:#e6f2ff}
+.menu a.logout{color:#b91c1c;border-top:1px solid #dbeafe}
+.main{padding:18px 22px;display:flex;flex-direction:column;gap:16px}
+.flash{background:var(--navy);color:#fff;border-left:6px solid var(--lemon);padding:11px 15px;border-radius:8px;font-size:13px;font-weight:700}
+.greet-box{background:linear-gradient(95deg,rgba(98,167,234,.32),rgba(242,234,30,.28));border:2px solid var(--glacier);border-left:7px solid var(--navy);border-radius:12px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.greet-title{font-size:21px;font-weight:900;color:#000;display:flex;align-items:center;gap:8px}
+.greet-reg{font-size:12.5px;font-weight:800;color:var(--navy);margin-top:3px}
+.dept-pill{background:var(--navy);color:var(--lemon);padding:5px 13px;border-radius:999px;font-size:12px;font-weight:900}
+.panel{background:var(--card);border:2px solid var(--glacier);border-radius:12px;padding:18px;box-shadow:0 4px 14px rgba(12,27,72,.06)}
+.sec-title{font-size:18px;font-weight:900;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:2.5px solid var(--glacier);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.badge-lemon{background:var(--lemon);color:#000;border:1.5px solid var(--navy);padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:900}
+.badge-navy{background:var(--navy);color:var(--lemon);padding:4px 11px;border-radius:8px;font-size:12px;font-weight:800}
+.dark-prof-list{background:#090d16;color:#fff;border:2px solid var(--glacier);border-radius:12px;padding:18px;display:flex;flex-direction:column}
+.prof-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 6px;border-bottom:1px solid rgba(98,167,234,.25)}
+.prof-row:last-child{border-bottom:none}
+.prof-row .lbl{font-size:12px;color:var(--glacier);font-weight:800;text-transform:uppercase}
+.prof-row .val{font-size:15px;font-weight:800;color:#fff;text-align:right}
+.stats-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.stat-box{background:#eef6ff;border:2px solid var(--glacier);border-left:5px solid var(--navy);border-radius:10px;padding:12px 14px}
+.stat-box small{font-size:11px;font-weight:800;color:#1e3a8a;display:block}
+.stat-box strong{font-size:17px;font-weight:900;color:var(--navy)}
+.row-card{background:#eef6ff;border:2px solid var(--glacier);border-left:6px solid var(--navy);border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.row-card:last-child{margin-bottom:0}
+.big-bold{font-size:17px;font-weight:900;color:var(--navy)}
+.staff-tag{background:var(--navy);color:var(--lemon);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.pct-bright{background:var(--lemon);color:#000;border:2px solid var(--navy);padding:6px 14px;border-radius:10px;font-size:17px;font-weight:900}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.info-box{background:#e8f3ff;border:2px solid var(--glacier);border-radius:10px;padding:12px}
+.info-box small{font-size:11px;font-weight:800;color:#1e3a8a;display:block}
+.info-box strong{font-size:15px;font-weight:900;color:var(--navy);margin-top:3px;display:block}
+.pending-box{background:#fffbe0;border:2px solid var(--navy);border-left:7px solid var(--navy);border-radius:10px;padding:14px 16px;margin-top:12px}
+.ok-box{background:#ecfdf5;border:2px solid #047857;border-left:7px solid #047857;border-radius:10px;padding:14px 16px;margin-top:12px;color:#064e3b}
+.btn-main{background:var(--navy);color:var(--lemon);border:2px solid var(--navy);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-main:hover{background:var(--glacier);color:#000}
+.form-grid{display:flex;flex-direction:column;gap:14px}
+.f-group label{display:block;font-size:13.5px;font-weight:900;color:var(--navy);margin-bottom:5px}
+.f-ctrl{width:100%;padding:11px 13px;background:#ffffff;color:#000;border:2px solid var(--navy);border-radius:8px;font-size:14px;font-weight:700}
+.f-ctrl:focus{outline:none;border-color:var(--glacier);box-shadow:0 0 0 3px rgba(98,167,234,.4)}
+textarea.f-ctrl{min-height:125px;resize:vertical}
+.q-card{background:#eef6ff;border:2px solid var(--navy);border-radius:10px;padding:15px;margin-bottom:12px;display:grid;grid-template-columns:1.2fr 2fr 1fr 1.4fr;gap:12px;align-items:center}
+.q-card:last-child{margin-bottom:0}
+.q-lbl{font-size:10.5px;font-weight:900;color:#1e3a8a;text-transform:uppercase;display:block;margin-bottom:3px}
+.q-val{font-size:13.5px;font-weight:800;color:#000}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:2px solid var(--glacier);padding:11px 13px;text-align:left;font-size:13.5px}
+th{background:var(--navy);color:var(--lemon);font-weight:900}
+td{font-weight:700;color:#000}
+.mark-box{display:inline-block;min-width:66px;text-align:center;padding:5px 10px;background:#eef6ff;border:2px solid var(--navy);border-radius:7px;font-weight:900;color:var(--navy)}
+.res-pass{background:#dcfce7;color:#14532d;border:1.5px solid #15803d;padding:3px 10px;border-radius:999px;font-weight:900;display:inline-block}
+.res-fail{background:#fee2e2;color:#7f1d1d;border:1.5px solid #b91c1c;padding:3px 10px;border-radius:999px;font-weight:900;display:inline-block}
+.cgpa-box{margin-top:14px;background:var(--navy);color:#fff;border:2px solid var(--glacier);border-radius:10px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cgpa-box span{font-size:15px;font-weight:800}
+.empty-box{background:#f8fbff;border:2px dashed var(--glacier);border-radius:10px;padding:18px;text-align:center;font-weight:800;color:#334155}
+.chat-box{display:flex;flex-direction:column;gap:12px;height:420px;overflow-y:auto;background:#eef6ff;border:2px solid var(--navy);border-radius:10px;padding:14px;margin-bottom:12px}
+.msg{max-width:78%;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:700;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg.bot{align-self:flex-start;background:var(--navy);color:#fff;border-left:5px solid var(--lemon)}
+.msg.user{align-self:flex-end;background:var(--lemon);color:var(--navy);border:2px solid var(--navy)}
+.chat-form{display:flex;gap:10px}
+.hod-banner{background:linear-gradient(95deg,var(--navy),#172d6e);color:#fff;border:2px solid var(--navy);border-left:7px solid var(--lemon);border-radius:10px;padding:13px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.hod-banner small{color:var(--lemon);font-size:11px;font-weight:900;text-transform:uppercase;display:block}
+.hod-banner strong{font-size:16px;font-weight:900}
+.asg-card{background:#eef6ff;border:2px solid var(--glacier);border-left:6px solid var(--navy);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.asg-card:last-child{margin-bottom:0}
+.asg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.asg-meta{font-size:12px;font-weight:800;color:#334155;margin-top:4px}
+.asg-desc{font-size:13.5px;font-weight:700;color:#000;margin-top:8px}
+.asg-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--glacier)}
+.asg-reply-form{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:240px}
+.asg-upload-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:850px){.q-card,.stats-strip{grid-template-columns:1fr}.msg{max-width:92%}}
+@media(max-width:700px){.layout{flex-direction:column}.sidebar{width:100%;flex-direction:row;overflow-x:auto}.prof-row{flex-direction:column;align-items:flex-start}.prof-row .val{text-align:left}}
+</style>
+</head>
+<body>
+{% set slug = active_page or page or (request.view_args.get('page') if request and request.view_args else 'profile') %}
+{% set p = 'subjects' if slug in ['subjects','semester_subjects','semester-wise-subjects'] else ('attendance' if slug in ['attendance','attendance_details'] else ('fees_paid' if slug in ['fees_paid','fee_details','fees'] else ('submit_query' if slug in ['submit_query','submit-query'] else ('my_queries' if slug in ['my_queries','my-queries'] else ('hall_ticket' if slug in ['hall_ticket','hall-ticket'] else ('ai_chatbot' if slug in ['ai_chatbot','chatbot','ai-chatbot'] else slug)))))) %}
+{% set s = student if student is defined and student else {} %}
+{% set stu_name = name or s.get('name') or 'Student' %}
+{% set stu_id = student_id or s.get('student_id') or '--' %}
+{% set stu_dept = department or s.get('department') or '--' %}
+{% set fee = fee_info if fee_info is defined and fee_info else {'status_label':'Fee Pending','pending_fee':0,'full_fee_paid_text':'Full Fee Paid','fee_approved':0,'payment_status':'unpaid'} %}
+{% set is_full_paid = (fee.get('payment_status')|lower == 'full') or ((fee.get('pending_fee') or 0) <= 0 and ('full' in (fee.get('full_fee_paid_text') or '')|lower or (fee.get('status_label') or '')|lower == 'paid')) %}
+{% set subj_rows = subjects if subjects is defined and subjects else (semester_subjects if semester_subjects is defined and semester_subjects else []) %}
+{% set raw_mark_rows = marks_list if marks_list is defined and marks_list else (exam_results if exam_results is defined and exam_results else (results if results is defined and results else (marks if marks is defined and marks else (marks_rows if marks_rows is defined and marks_rows else (student_marks if student_marks is defined and student_marks else []))))) %}
+{% set mark_ns = namespace(seen=[], rows=[]) %}
+{% for m in raw_mark_rows %}
+  {% set subj_key = ((m.subject_code or '') ~ '|' ~ (m.subject_name or m.subject or ''))|lower|trim %}
+  {% if subj_key not in mark_ns.seen %}
+    {% set _ = mark_ns.seen.append(subj_key) %}
+    {% set _ = mark_ns.rows.append(m) %}
+  {% else %}
+    {% set idx = mark_ns.seen.index(subj_key) %}
+    {% set _ = mark_ns.rows.__setitem__(idx, m) %}
+  {% endif %}
+{% endfor %}
+{% set mark_rows = mark_ns.rows %}
+{% set db_cgpa = whole_cgpa if whole_cgpa is defined and whole_cgpa is not none else (cgpa if cgpa is defined and cgpa is not none else s.get('cgpa', '--')) %}
+{% set login_pwd = session.get('login_password') or s.get('password') or '--' %}
+{% set dept_staff = staff_list if staff_list is defined and staff_list else (faculty_list if faculty_list is defined and faculty_list else []) %}
+{% set reply_action = assignment_status_url if assignment_status_url is defined and assignment_status_url else url_for('student_pages', page='department') %}
+{% set upload_action = upload_assignment_url if upload_assignment_url is defined and upload_assignment_url else url_for('student_pages', page='department') %}
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="{{ url_for('student_dashboard') }}" class="{{ 'active' if p=='dashboard' }}"><i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span></a>
+    <a href="{{ url_for('student_pages', page='profile') }}" class="{{ 'active' if p=='profile' }}"><i class="fa-regular fa-user"></i><span>Student Profile</span></a>
+    <a href="{{ url_for('student_pages', page='subjects') }}" class="{{ 'active' if p=='subjects' }}"><i class="fa-solid fa-book-open"></i><span>Semester-wise Subjects</span></a>
+    <a href="{{ url_for('student_pages', page='attendance') }}" class="{{ 'active' if p=='attendance' }}"><i class="fa-regular fa-calendar-check"></i><span>Attendance Details</span></a>
+    <a href="{{ url_for('student_pages', page='marks') }}" class="{{ 'active' if p=='marks' }}"><i class="fa-solid fa-graduation-cap"></i><span>Exam Results</span></a>
+    <a href="{{ url_for('student_pages', page='fees_paid') }}" class="{{ 'active' if p=='fees_paid' }}"><i class="fa-regular fa-credit-card"></i><span>Fee Details</span></a>
+    <a href="{{ url_for('student_pages', page='hall_ticket') }}" class="{{ 'active' if p=='hall_ticket' }}"><i class="fa-solid fa-ticket"></i><span>Hall Ticket</span></a>
+    <a href="{{ url_for('student_pages', page='submit_query') }}" class="{{ 'active' if p=='submit_query' }}"><i class="fa-regular fa-circle-question"></i><span>Submit Query</span></a>
+    <a href="{{ url_for('student_pages', page='my_queries') }}" class="{{ 'active' if p=='my_queries' }}"><i class="fa-regular fa-comment-dots"></i><span>My Queries</span></a>
+    <a href="{{ url_for('student_pages', page='faculty') }}" class="{{ 'active' if p=='faculty' }}"><i class="fa-solid fa-chalkboard-user"></i><span>Faculty Details</span></a>
+    <a href="{{ url_for('student_pages', page='department') }}" class="{{ 'active' if p=='department' }}"><i class="fa-solid fa-clipboard-list"></i><span>Assignments</span></a>
+    <a href="{{ url_for('student_pages', page='ai_chatbot') }}" class="{{ 'active' if p=='ai_chatbot' }}"><i class="fa-solid fa-robot"></i><span>AI Chatbot</span></a>
+  </aside>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div><span class="brand-main">Smart Campus</span><span class="brand-sub">Information and Query Management System</span></div>
+      <div class="top-right">
+        <div class="prof-wrap" id="profWrap">
+          <div class="prof-btn" onclick="document.getElementById('profMenu').classList.toggle('show')">
+            <div class="avatar">{{ stu_name[0]|upper }}</div>
+            <div><span class="prof-name">{{ stu_name|upper }} <i class="fa-solid fa-caret-down"></i></span><span class="prof-reg">{{ stu_id|upper }}</span></div>
+          </div>
+          <div class="menu" id="profMenu">
+            <a href="{{ url_for('student_pages', page='profile') }}"><i class="fa-regular fa-user"></i>Profile</a>
+            <a href="{{ url_for('student_pages', page='change_password') }}"><i class="fa-solid fa-key"></i>Change Password</a>
+            <a href="{{ url_for('student_logout') }}" class="logout"><i class="fa-solid fa-power-off"></i>Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="flash">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="greet-box">
+        <div>
+          <div class="greet-title">Hey, {{ stu_name }} <i class="fa-solid fa-hand-wave" style="color:#000"></i></div>
+          <div class="greet-reg">Reg No: {{ stu_id }}</div>
+        </div>
+        <span class="dept-pill">{{ stu_dept }}</span>
+      </div>
+
+      {% if p == 'profile' %}
+      <section class="dark-prof-list">
+        <div class="prof-row"><span class="lbl">Name</span><span class="val">{{ stu_name }}</span></div>
+        <div class="prof-row"><span class="lbl">Student ID</span><span class="val">{{ stu_id }}</span></div>
+        <div class="prof-row"><span class="lbl">Department</span><span class="val">{{ stu_dept }}</span></div>
+        <div class="prof-row"><span class="lbl">Date of Birth</span><span class="val">{{ s.get('date_of_birth') or s.get('dob') or '--' }}</span></div>
+        <div class="prof-row"><span class="lbl">Parent Details</span><span class="val">{{ s.get('parent_details') or s.get('parent_name') or s.get('guardian_details') or '--' }}</span></div>
+        <div class="prof-row"><span class="lbl">Blood Group</span><span class="val">{{ s.get('blood_group') or '--' }}</span></div>
+        <div class="prof-row"><span class="lbl">Overall Attendance</span><span class="val">{{ overall_attendance if overall_attendance is defined and overall_attendance is not none else (s.get('overall_attendance') or '--') }}%</span></div>
+        <div class="prof-row"><span class="lbl">CGPA</span><span class="val">{{ db_cgpa }}</span></div>
+        <div class="prof-row"><span class="lbl">Address</span><span class="val">{{ s.get('address') or '--' }}</span></div>
+      </section>
+
+      {% elif p == 'change_password' %}
+      <section class="panel">
+        <div class="sec-title"><span>Change Password</span><span class="badge-lemon">Student Account</span></div>
+        <form method="POST" action="{{ url_for('student_pages', page='change_password') }}" class="form-grid">
+          <div class="f-group"><label>Current Password</label><input type="password" name="current_password" class="f-ctrl" required></div>
+          <div class="f-group"><label>New Password</label><input type="password" name="new_password" class="f-ctrl" minlength="4" required></div>
+          <div class="f-group"><label>Confirm New Password</label><input type="password" name="confirm_password" class="f-ctrl" minlength="4" required></div>
+          <div><button type="submit" class="btn-main"><i class="fa-solid fa-key"></i> Update Password</button></div>
+        </form>
+      </section>
+
+      {% elif p == 'subjects' %}
+      <section class="panel">
+        <div class="sec-title"><span>Semester-wise Subjects ({{ stu_dept }})</span><span class="badge-lemon">{{ subj_rows|length }} Subjects</span></div>
+        <div class="stats-strip">
+          <div class="stat-box"><small>Department</small><strong>{{ stu_dept }}</strong></div>
+          <div class="stat-box"><small>Subjects Count</small><strong>{{ subj_rows|length }}</strong></div>
+        </div>
+        {% if subj_rows %}
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Subject</th><th>Faculty Name</th></tr></thead>
+              <tbody>
+               {% for item in subj_rows %}
+                <tr>
+                  <td>{% if item.subject_code %}{{ item.subject_code }} - {% endif %}{{ item.subject_name or item.subject or item.name or '--' }}</td>
+                  <td><span class="staff-tag"><i class="fa-solid fa-user-tie"></i> {{ item.faculty_name or item.staff_name or item.instructor or '--' }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-box">No subjects found for {{ stu_dept }}.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'attendance' %}
+      <section class="panel">
+        <div class="sec-title"><span>Attendance Details</span><span class="pct-bright">Overall: {{ overall_attendance or 0 }}%</span></div>
+        {% if subject_attendance %}
+          {% for item in subject_attendance %}
+          <div class="row-card">
+            <div class="big-bold">{{ item.subject }}</div>
+            <div class="pct-bright">{{ item.pct }}%</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-box">No attendance records found.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'fees_paid' %}
+      <section class="panel">
+        <div class="sec-title"><span>Fee Details</span><span class="badge-lemon">{{ 'Full Fee Paid' if is_full_paid else (fee.status_label or 'Pending Fees') }}</span></div>
+        <div class="info-grid">
+          <div class="info-box"><small>Student Name</small><strong>{{ stu_name }}</strong></div>
+          <div class="info-box"><small>Register Number</small><strong>{{ stu_id }}</strong></div>
+          <div class="info-box"><small>Department</small><strong>{{ stu_dept }}</strong></div>
+          <div class="info-box"><small>Attendance Details</small><strong>{{ overall_attendance or 0 }}% Overall</strong></div>
+        </div>
+        {% if is_full_paid %}
+          <div class="ok-box">
+            <div class="big-bold" style="color:#064e3b">No Fees Due</div>
+            <p style="margin-top:6px;font-weight:800">Faculty &amp; Admin Approval: {{ 'Approved' if fee.fee_approved else 'Pending Verification' }}</p>
+          </div>
+        {% else %}
+          <div class="pending-box">
+            <div class="big-bold">Pending Fees</div>
+            <p style="margin-top:6px;font-size:15px;font-weight:800;color:#000">Balance Amount: ₹{{ "{:,}".format(fee.pending_fee or 0) }} (Set by Faculty / Admin)</p>
+          </div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'hall_ticket' %}
+      {% set ht_status = s.get('hall_ticket_status','Not Issued') %}
+      <section class="panel">
+        <div class="sec-title"><span>Hall Ticket</span><span class="badge-lemon">{{ ht_status }}</span></div>
+        <div class="info-grid">
+          <div class="info-box"><small>Name</small><strong>{{ stu_name }}</strong></div>
+          <div class="info-box"><small>Register Number</small><strong>{{ stu_id }}</strong></div>
+          <div class="info-box"><small>Department</small><strong>{{ stu_dept }}</strong></div>
+          <div class="info-box"><small>Status</small><strong>{{ ht_status }}</strong></div>
+        </div>
+        {% if ht_status|lower == 'issued' %}
+          <button type="button" class="btn-main" onclick="window.print()"><i class="fa-solid fa-download"></i> Download the Hall Ticket</button>
+        {% else %}
+          <div class="empty-box">Hall Ticket Status: Not Issued</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'submit_query' %}
+      <section class="panel">
+        <div class="sec-title"><span>Submit Query</span><span class="badge-lemon">Routes to Admin</span></div>
+        <form method="POST" action="{{ url_for('student_pages', page='submit_query') }}" class="form-grid">
+          <div class="f-group"><label>Query Subject</label><input type="text" name="subject" class="f-ctrl" placeholder="Enter query subject" required></div>
+          <div class="f-group">
+            <label>Select Department</label>
+            <select name="department" class="f-ctrl" required>
+              <option value="CSE" {{ 'selected' if stu_dept=='CSE' }}>CSE</option>
+              <option value="CSE AI" {{ 'selected' if stu_dept=='CSE AI' }}>CSE AI</option>
+              <option value="IT" {{ 'selected' if stu_dept=='IT' }}>IT</option>
+              <option value="ECE" {{ 'selected' if stu_dept=='ECE' }}>ECE</option>
+              <option value="Mechanical" {{ 'selected' if stu_dept=='Mechanical' }}>Mechanical</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Enter your query</label><textarea name="query_text" class="f-ctrl" placeholder="Describe your query clearly..." required></textarea></div>
+          <div><button type="submit" class="btn-main"><i class="fa-solid fa-paper-plane"></i> Submit Query</button></div>
+        </form>
+      </section>
+
+      {% elif p == 'my_queries' %}
+      <section class="panel">
+        <div class="sec-title"><span>My Queries</span><span class="badge-lemon">Live Updates</span></div>
+        {% if queries %}
+          {% for q in queries %}
+          <div class="q-card">
+            <div><span class="q-lbl">Subject</span><span class="q-val">{{ q.subject }}</span></div>
+            <div><span class="q-lbl">Complaint / Query</span><span class="q-val">{{ q.query_text or q.query_content or q.content or '--' }}</span></div>
+            <div><span class="q-lbl">Status</span><span class="badge-lemon">{{ q.status }}</span></div>
+            <div><span class="q-lbl">Faculty Reply</span><span class="q-val">{{ q.reply or 'Pending' }}</span></div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-box">No queries submitted yet.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'faculty' %}
+      <section class="panel">
+        <div class="sec-title"><span>Faculty Details</span><span class="badge-lemon">{{ stu_dept }} Staff ({{ dept_staff|length }})</span></div>
+        {% set hod_ns = namespace(hod_name=hod_name if hod_name is defined and hod_name else '', hod_id='', hod_email='') %}
+        {% for f in dept_staff %}
+          {% if 'hod' in (f.designation or f.role or '')|lower or 'head' in (f.role or '')|lower %}
+            {% if not hod_ns.hod_name %}{% set hod_ns.hod_name = f.name %}{% endif %}
+            {% set hod_ns.hod_id = f.faculty_id or f.staff_id or f.id or '' %}
+            {% set hod_ns.hod_email = f.email or '' %}
+          {% endif %}
+        {% endfor %}
+        {% if hod_ns.hod_name %}
+        <div class="hod-banner">
+          <div><small>Head of Department (HOD)</small><strong>{{ hod_ns.hod_name }}</strong></div>
+          <div style="text-align:right;font-size:12.5px;font-weight:800">
+            {% if hod_ns.hod_id %}<span class="badge-lemon">ID: {{ hod_ns.hod_id }}</span>{% endif %}
+            {% if hod_ns.hod_email %}<div style="margin-top:4px;color:#e2efff">{{ hod_ns.hod_email }}</div>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+        {% if dept_staff %}
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Staff ID</th><th>Name</th><th>Designation</th><th>Email</th></tr></thead>
+              <tbody>
+                {% for f in dept_staff[:10] %}
+                <tr>
+                  <td>{{ f.faculty_id or f.staff_id or f.id or '--' }}</td>
+                  <td>{{ f.name }}</td>
+                  <td><span class="badge-navy">{{ f.designation or f.role or '--' }}</span></td>
+                  <td>{{ f.email or '--' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-box">No faculty records found.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'department' %}
+      <section class="panel">
+        <div class="sec-title"><span>Assignments</span><span class="badge-lemon">{{ stu_dept }} &bull; {{ (assignments|length) if assignments is defined and assignments else ((pending_assignments|length) if pending_assignments is defined and pending_assignments else 0) }}</span></div>
+        {% set asg_rows = assignments if assignments is defined and assignments else (pending_assignments if pending_assignments is defined and pending_assignments else []) %}
+        {% if asg_rows %}
+          {% for asg in asg_rows %}
+          <div class="asg-card">
+            <div class="asg-head">
+              <div class="big-bold">{{ asg.title or asg.assignment_title or 'Assignment' }}</div>
+              <span class="badge-lemon">{{ asg.status or 'Pending' }}</span>
+            </div>
+            <div class="asg-meta">
+              {{ asg.subject or asg.course or 'Subject' }}
+              {% if asg.faculty_name or asg.staff_name %} &bull; Staff: {{ asg.faculty_name or asg.staff_name }}{% endif %}
+              {% if asg.due_date %} &bull; Due: {{ asg.due_date }}{% endif %}
+            </div>
+            {% if asg.description %}<div class="asg-desc">{{ asg.description }}</div>{% endif %}
+            <div class="asg-actions">
+              <form method="POST" action="{{ reply_action }}" class="asg-reply-form">
+                <input type="hidden" name="assignment_id" value="{{ asg.id }}">
+                <input type="text" name="reply_text" class="f-ctrl" style="padding:7px 10px;font-size:12.5px;flex:1" placeholder="Reply to staff...">
+                <button type="submit" name="status" value="Yes" class="btn-main" style="padding:7px 12px;font-size:12px">Reply / Done</button>
+              </form>
+              <form method="POST" action="{{ upload_action }}" enctype="multipart/form-data" class="asg-upload-form">
+                <input type="hidden" name="assignment_id" value="{{ asg.id }}">
+                <input type="hidden" name="faculty_id" value="{{ asg.faculty_id or asg.staff_id or '' }}">
+                <input type="file" name="assignment_file" accept=".pdf,application/pdf" required style="font-size:12px;max-width:210px">
+                <button type="submit" class="btn-main" style="padding:7px 12px;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Upload PDF</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-box">No assignments posted by staff yet.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'marks' %}
+      <section class="panel">
+        <div class="sec-title"><span>Exam Results</span><span class="badge-lemon">{{ stu_id }}</span></div>
+        <div class="stats-strip">
+          <div class="stat-box"><small>Student ID</small><strong>{{ stu_id }}</strong></div>
+          <div class="stat-box"><small>Subjects</small><strong>{{ mark_rows|length }}</strong></div>
+        </div>
+        {% if mark_rows %}
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Subject</th><th>Internal Marks</th><th>Exam Result</th></tr></thead>
+              <tbody>
+                {% for m in mark_rows %}
+                {% set int_m = m.internal_marks if m.internal_marks is defined and m.internal_marks is not none else (m.internal if m.internal is defined and m.internal is not none else '--') %}
+                {% set ext_m = m.exam_marks if m.exam_marks is defined and m.exam_marks is not none else (m.marks if m.marks is defined and m.marks is not none else none) %}
+                {% set res_status = m.result_status or m.result or ('Pass' if ext_m is not none and (ext_m|int) >= 40 else ('Fail' if ext_m is not none else '--')) %}
+                <tr>
+                  <td>{% if m.subject_code %}{{ m.subject_code }} - {% endif %}{{ m.subject_name or m.subject or '--' }}</td>
+                  <td><span class="mark-box">{{ int_m }}</span></td>
+                  <td>
+                    {% if ext_m is not none %}<span class="mark-box">{{ ext_m }}</span> {% endif %}
+                    <span class="{{ 'res-fail' if res_status|lower in ['fail','arrear'] else 'res-pass' }}">{{ res_status }}</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="cgpa-box"><span>Overall CGPA</span><span class="pct-bright">{{ db_cgpa }}</span></div>
+        {% else %}
+          <div class="empty-box">No exam results available.</div>
+        {% endif %}
+      </section>
+
+      {% elif p == 'ai_chatbot' %}
+      <section class="panel">
+        <div class="sec-title"><span>Smart Campus AI Chatbot</span><span class="badge-lemon">DB Only</span></div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot"> HELLO {{ stu_name }}! you can ask me about your Subjects, Exam Results, Fee Details, or  Queries .</div>
+        </div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input type="text" id="chatInput" class="f-ctrl" placeholder="Ask about your subjects, fees, CGPA, or queries..." required>
+          <button type="submit" class="btn-main"><i class="fa-solid fa-paper-plane"></i> Send</button>
+        </form>
+      </section>
+      {% endif %}
+    </main>
+  </div>
+</div>
+
+<script>
+document.addEventListener('click', function(e){
+  const w=document.getElementById('profWrap'), m=document.getElementById('profMenu');
+  if(w && m && !w.contains(e.target)) m.classList.remove('show');
+});
+function appendChatMsg(box, role, text){
+  const el = document.createElement('div');
+  el.className = 'msg ' + role;
+  el.textContent = text;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+async function sendChat(e){
+  e.preventDefault();
+  const inp=document.getElementById('chatInput'), box=document.getElementById('chatBox');
+  const text=inp.value.trim();
+  if(!text || !box) return;
+  appendChatMsg(box, 'user', text);
+  inp.value='';
+  try{
+    const res=await fetch('/student_page/ai_chatbot/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,source:'sqlite_db_only'})});
+    const data=await res.json();
+    appendChatMsg(box, 'bot', data.reply || 'Database-la intha thagaval illai.');
+  }catch{
+    appendChatMsg(box, 'bot', 'Server connect aagala. Flask route check pannunga.');
+  }
+}
+</script>
+</body>
+</html>

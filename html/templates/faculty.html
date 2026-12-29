@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Login - Smart Campus</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  color: #0f172a;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("{{ url_for('static', filename='faculty.jpeg') }}") center center / cover no-repeat;
+  filter: blur(1.5px);
+  transform: scale(1.03);
+  z-index: -2;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.22);
+  z-index: -1;
+}
+
+/* Sky Blue Navbar */
+nav {
+  background: rgba(135, 206, 235, 0.95);
+  color: #0f172a;
+  padding: 12px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+nav .brand {
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+
+nav .links {
+  display: flex;
+  gap: 20px;
+}
+
+nav .links a {
+  color: #0f172a;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+nav .links a:hover {
+  text-decoration: underline;
+}
+
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+.heading-block {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+h1 {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.subtitle {
+  color: #fde047;
+  font-weight: 700;
+  font-size: 13.5px;
+  margin-top: 4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.login-box {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(191, 219, 254, 0.86);
+  border: 1.5px solid #334155;
+  border-radius: 6px;
+  padding: 22px 24px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.flash-msg {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  padding: 9px 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group {
+  margin-bottom: 13px;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+  margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  background: #f8fafc;
+  font-size: 13.5px;
+  color: #0f172a;
+  outline: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: #1d4ed8;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  margin: 10px 0 16px;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.forgot {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 10px;
+  background: #5b9bd5;
+  color: #ffffff;
+  border: 1px solid #3b73a8;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background: #4887c2;
+}
+
+.signup {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.signup a {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup a:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="brand">
+    <span>🎓</span>
+    <span>Smart Campus Information and Query Management System</span>
+  </div>
+
+  <div class="links">
+    <a href="/">Home</a>
+    <a href="/faculty_signup">Sign Up</a>
+  </div>
+</nav>
+
+<main class="main-wrapper">
+
+  <div class="heading-block">
+    <h1>FACULTY LOGIN</h1>
+    <p class="subtitle">Access your university portal</p>
+  </div>
+
+  <div class="login-box">
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash-msg">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="/faculty_login" method="POST">
+
+      <div class="form-group">
+        <label for="faculty_id">Faculty ID / Employee Code</label>
+        <input id="faculty_id" name="faculty_id" type="text"
+        placeholder="Enter your Faculty ID / Employee Code" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+        placeholder="Enter your Password" required>
+      </div>
+
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" name="remember">
+          <span>Remember me</span>
+        </label>
+
+        <a href="#" class="forgot">Forgot Password?</a>
+      </div>
+
+      <button type="submit">LOGIN</button>
+
+      <div class="signup">
+        or <a href="/faculty_signup">Sign Up</a>
+      </div>
+
+    </form>
+
+  </div>
+</main>
+
+</body>
+</html>
